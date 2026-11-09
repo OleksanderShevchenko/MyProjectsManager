@@ -293,4 +293,19 @@ if SENTRY_DSN:
     except ImportError:
         pass
 
+# Security & SSL reverse proxy headers
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+CSRF_TRUSTED_ORIGINS_ENV = os.getenv('CSRF_TRUSTED_ORIGINS', '')
+if CSRF_TRUSTED_ORIGINS_ENV:
+    CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in CSRF_TRUSTED_ORIGINS_ENV.split(',') if origin.strip()]
+else:
+    CSRF_TRUSTED_ORIGINS = [
+        'https://*.sslip.io',
+        'http://*.sslip.io',
+        'https://2.31.179.244.sslip.io',
+        'http://localhost',
+        'http://127.0.0.1',
+    ]
+
 
