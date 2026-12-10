@@ -1,5 +1,6 @@
 import datetime
 import pytest
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from django.utils import timezone
@@ -573,6 +574,60 @@ class TestAdminViews:
             url = reverse(changelist)
             response = admin_client.get(url)
             assert response.status_code == 200
+
+
+@pytest.mark.django_db
+class TestUkrainianLocaleNumberFormatting:
+    def test_numbers_keep_dot_separator_in_ukrainian_locale(
+        self, engineer_client, engineer_user, active_project, active_task, draft_timesheet
+    ):
+        """Verify numbers keep dot decimal format in HTML inputs, CSS widths, and JS data attributes under uk locale."""
+        active_task.budget_hours = 12
+        active_task.save(update_fields=['budget_hours'])
+
+        monday = datetime.date.fromisocalendar(draft_timesheet.year, draft_timesheet.week_number, 1)
+        TimeLog.objects.create(
+            user=engineer_user,
+            task=active_task,
+            timesheet=draft_timesheet,
+            date=monday,
+            hours=7.5,
+            comment="Fractional hours check"
+        )
+
+        engineer_client.cookies[settings.LANGUAGE_COOKIE_NAME] = 'uk'
+
+        # 1. Weekly dashboard numeric input and totals
+        dashboard_url = reverse('work_time_reporter:dashboard_week', kwargs={
+            'year': draft_timesheet.year,
+            'week': draft_timesheet.week_number,
+        })
+        dash_resp = engineer_client.get(dashboard_url)
+        assert dash_resp.status_code == 200
+        dash_html = dash_resp.content.decode('utf-8')
+        assert 'value="7.50"' in dash_html
+        assert 'value="7,50"' not in dash_html
+
+        # 2. Progress dashboard CSS progress bars and spent hours
+        progress_url = reverse('work_time_reporter:progress_dashboard_current')
+        prog_resp = engineer_client.get(progress_url)
+        assert prog_resp.status_code == 200
+        prog_html = prog_resp.content.decode('utf-8')
+        assert 'width: 62.5%' in prog_html
+        assert 'width: 62,5%' not in prog_html
+        assert '7.5h' in prog_html
+
+        # 3. Yearly dashboard JS dataset and hour summary
+        yearly_url = reverse('work_time_reporter:yearly_dashboard_year', kwargs={
+            'year': draft_timesheet.year,
+        })
+        yearly_resp = engineer_client.get(yearly_url)
+        assert yearly_resp.status_code == 200
+        yearly_html = yearly_resp.content.decode('utf-8')
+        assert 'data-total="7.5"' in yearly_html
+        assert 'data-comm="7.5"' in yearly_html
+        assert '7.5 h' in yearly_html
+
 
 
 

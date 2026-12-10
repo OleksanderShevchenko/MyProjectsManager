@@ -166,6 +166,11 @@ USE_I18N = True
 
 USE_TZ = True
 
+# Keep Ukrainian date formatting while enforcing dot-separated numbers for uk locale.
+FORMAT_MODULE_PATH = [
+    'config.formats',
+]
+
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/

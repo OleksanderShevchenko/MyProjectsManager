@@ -1,5 +1,5 @@
 {% extends 'work_time_reporter/base.html' %}
-{% load static i18n %}
+{% load static i18n l10n %}
 
 {% block content %}
 <div class="mb-6 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
@@ -194,7 +194,7 @@
                             <td class="p-1 relative group">
                                 <input type="number"
                                        name="hours_{{ row.task.id }}_{{ day.date|date:'Y-m-d' }}"
-                                       value="{{ day.hours }}"
+                                       value="{{ day.hours|default_if_none:''|unlocalize }}"
                                        step="0.5" min="0" max="24"
                                        aria-label="{{ row.task.title }} hours for {{ day.date|date:'l, d F Y' }}"
                                        {% if timesheet.status != 'DRAFT' or not row.task.project.is_active %}disabled{% endif %}

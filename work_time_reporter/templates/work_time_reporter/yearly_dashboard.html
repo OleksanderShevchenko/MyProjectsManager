@@ -1,5 +1,5 @@
 {% extends 'work_time_reporter/base.html' %}
-{% load static i18n %}
+{% load static i18n l10n %}
 
 {% block content %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -76,9 +76,9 @@
                 <canvas id="hoursChart"
                         role="img"
                         aria-label="{% trans 'Yearly time allocation doughnut chart' %}"
-                        data-total="{{ total_analyzed }}"
-                        data-comm="{{ comm_hours }}"
-                        data-non-comm="{{ non_comm_hours }}"></canvas>
+                        data-total="{{ total_analyzed|unlocalize }}"
+                        data-comm="{{ comm_hours|unlocalize }}"
+                        data-non-comm="{{ non_comm_hours|unlocalize }}"></canvas>
             </div>
             
             <div class="mt-6 w-full space-y-2 text-sm">

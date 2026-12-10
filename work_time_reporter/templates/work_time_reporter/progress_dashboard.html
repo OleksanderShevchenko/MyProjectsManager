@@ -1,5 +1,5 @@
 {% extends 'work_time_reporter/base.html' %}
-{% load i18n %}
+{% load i18n l10n %}
 
 {% block content %}
 <div class="mb-10">
@@ -75,7 +75,7 @@
                              aria-valuemin="0"
                              aria-valuemax="100"
                              aria-label="Timeline progress for {{ item.project.name }}">
-                            <div class="h-full bg-blue-500 rounded-full" style="width: {{ item.time_pct }}%"></div>
+                            <div class="h-full bg-blue-500 rounded-full" style="width: {{ item.time_pct|unlocalize }}%"></div>
                         </div>
                     </div>
 
@@ -90,7 +90,7 @@
                              aria-valuemin="0"
                              aria-valuemax="100"
                              aria-label="Budget utilization for {{ item.project.name }}">
-                            <div class="h-full {% if item.is_overbudget %}bg-red-500{% else %}bg-green-500{% endif %} rounded-full" style="width: {{ item.budget_pct }}%"></div>
+                            <div class="h-full {% if item.is_overbudget %}bg-red-500{% else %}bg-green-500{% endif %} rounded-full" style="width: {{ item.budget_pct|unlocalize }}%"></div>
                         </div>
                     </div>
                 </div>
@@ -152,10 +152,10 @@
                                  aria-valuemin="0"
                                  aria-valuemax="100"
                                  aria-label="Timeline progress for task {{ row.task.title }}">
-                                <div class="h-full bg-blue-400 rounded-full" style="width: {{ row.time_pct }}%"></div>
+                                <div class="h-full bg-blue-400 rounded-full" style="width: {{ row.time_pct|unlocalize }}%"></div>
 
                                 <div class="absolute w-3 h-5 bg-white border-2 border-blue-600 rounded shadow"
-                                     style="left: calc({{ row.time_pct }}% - 6px);"
+                                     style="left: calc({{ row.time_pct|unlocalize }}% - 6px);"
                                      title="{% trans 'Today' %}">
                                 </div>
                             </div>
@@ -167,7 +167,7 @@
                                  aria-valuemax="100"
                                  aria-label="Budget utilization for task {{ row.task.title }}">
                                 <div class="h-full rounded-full transition-all duration-500 {% if row.overbudget %}bg-red-500{% else %}bg-green-500{% endif %}"
-                                     style="width: {{ row.budget_pct }}%">
+                                     style="width: {{ row.budget_pct|unlocalize }}%">
                                 </div>
                             </div>
 
